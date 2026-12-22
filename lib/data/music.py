@@ -133,6 +133,15 @@ def read_cached_artist_art(mbids: List[str]) -> Dict[str, str]:
     return result
 
 
+def _cache_artist_art(mbid: str, source: str, art: Dict[str, List[dict]], ttl_hours: int) -> None:
+    """Cache one provider's art for an artist, leaving out Fanart.tv's nested album art."""
+    from lib.data.database import cache as db_cache
+
+    for art_type, artworks in art.items():
+        if art_type != 'albums' and artworks:
+            db_cache.cache_artwork('artist', mbid, source, art_type, artworks, None, ttl_hours)
+
+
 def fetch_and_cache_artist_artwork(
     mbids: List[str],
     abort_flag,
@@ -158,14 +167,12 @@ def fetch_and_cache_artist_artwork(
         if marker is not None:
             continue
 
+        complete = True
         try:
-            fanart_art = fanart_api.get_artist_artwork(mbid, abort_flag)
-            for art_type, artworks in fanart_art.items():
-                if art_type != 'albums' and artworks:
-                    db_cache.cache_artwork(
-                        'artist', mbid, 'fanarttv', art_type, artworks, None, ttl_hours
-                    )
+            _cache_artist_art(mbid, 'fanarttv', fanart_api.get_artist_artwork(mbid, abort_flag),
+                              ttl_hours)
         except Exception as e:
+            complete = False
             log("Service", f"Fanart.tv artist fetch error for {mbid}: {e}", xbmc.LOGWARNING)
 
         try:
@@ -179,19 +186,17 @@ def fetch_and_cache_artist_artwork(
             if tadb_artist:
                 if not artist_data:
                     artist_data = tadb_artist
-                tadb_art = audiodb.get_artist_artwork_from_data(tadb_artist)
-                for art_type, artworks in tadb_art.items():
-                    if artworks:
-                        db_cache.cache_artwork(
-                            'artist', mbid, 'theaudiodb', art_type, artworks, None, ttl_hours
-                        )
+                _cache_artist_art(mbid, 'theaudiodb',
+                                  audiodb.get_artist_artwork_from_data(tadb_artist), ttl_hours)
         except Exception as e:
+            complete = False
             log("Service", f"TheAudioDB artist fetch error for {mbid}: {e}", xbmc.LOGWARNING)
 
-        db_cache.cache_artwork(
-            'artist', mbid, 'system', '_full_fetch_complete',
-            [{'marker': 'complete'}], None, ttl_hours
-        )
+        if complete:
+            db_cache.cache_artwork(
+                'artist', mbid, 'system', '_full_fetch_complete',
+                [{'marker': 'complete'}], None, ttl_hours
+            )
 
     return artist_data
 
@@ -214,11 +219,11 @@ class MusicOnlineResult:
 
 
 def _fetch_source(label: str, fetch, *, skip: bool = False) -> Optional[dict]:
-    """Run one provider call; a failure must not cost the other providers their results."""
+    """Run one provider call: {} when the provider has nothing, None when skipped or failed."""
     if skip:
         return None
     try:
-        return fetch()
+        return fetch() or {}
     except Exception as e:
         log("Service", f"{label} fetch error: {e}", xbmc.LOGDEBUG)
         return None
@@ -241,7 +246,8 @@ def _fetch_and_cache_artist_metadata(
     if get_cached_artist(SOURCE_AUDIODB, mbid=mbid) is None:
         audiodb_data = _fetch_source("AudioDB artist metadata",
                                      lambda: get_audiodb().get_artist(mbid, abort_flag))
-        cache_artist(SOURCE_AUDIODB, audiodb_data or {}, mbid=mbid, name=name)
+        if audiodb_data is not None:
+            cache_artist(SOURCE_AUDIODB, audiodb_data, mbid=mbid, name=name)
 
     return get_best_artist_bio(mbid=mbid, name=name)
 
@@ -330,10 +336,10 @@ def fetch_track_online_data(
         wiki_data = wiki_future.result()
         audiodb_data = audiodb_future.result()
 
-    if cached_wiki is None:
-        cache_track(SOURCE_WIKIPEDIA, wiki_data or {}, artist, track, lang=lang)
-    if cached_audiodb is None:
-        cache_track(SOURCE_AUDIODB, audiodb_data or {}, artist, track)
+    if wiki_data is not None:
+        cache_track(SOURCE_WIKIPEDIA, wiki_data, artist, track, lang=lang)
+    if audiodb_data is not None:
+        cache_track(SOURCE_AUDIODB, audiodb_data, artist, track)
 
     return cached_wiki or wiki_data or cached_audiodb or audiodb_data or None
 
@@ -372,11 +378,10 @@ def fetch_album_online_data(
         wiki_data = wiki_future.result()
         audiodb_data = audiodb_future.result()
 
-    if cached_wiki is None:
-        cache_album(SOURCE_WIKIPEDIA, wiki_data or {}, artist=artist, album=album,
-                     lang=lang)
-    if cached_audiodb is None:
-        cache_album(SOURCE_AUDIODB, audiodb_data or {}, artist=artist, album=album, mbid=mbid)
+    if wiki_data is not None:
+        cache_album(SOURCE_WIKIPEDIA, wiki_data, artist=artist, album=album, lang=lang)
+    if audiodb_data is not None:
+        cache_album(SOURCE_AUDIODB, audiodb_data, artist=artist, album=album, mbid=mbid)
 
     return cached_wiki or wiki_data or cached_audiodb or audiodb_data or None
 
@@ -498,12 +503,12 @@ def fetch_artist_lists(mbid: str, *, abort_flag=None) -> Tuple[List[str], List[s
 
         if abort_flag and abort_flag.is_requested():
             return [], []
-        if albums is None:
-            albums = fetched_albums or {}
+        if fetched_albums is not None:
+            albums = fetched_albums
             cache_artist_list('discography', SOURCE_MUSICBRAINZ, mbid, albums,
                               bool(_newest_album_titles(albums)))
-        if similar is None:
-            similar = fetched_similar or {}
+        if fetched_similar is not None:
+            similar = fetched_similar
             cache_artist_list('similar', SOURCE_LISTENBRAINZ, mbid, similar,
                               bool(_similar_names(similar)))
 
