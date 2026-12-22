@@ -338,8 +338,8 @@ def _handle_tmdb_search(args: dict) -> None:
         query = query[:year_match.start()].strip()
         log("General", f"tmdb_search: Extracted year={year} from query", xbmc.LOGDEBUG)
 
-    log("General", f"tmdb_search: Searching TMDB for '{query}' (type={media_type}, year={year})",
-        xbmc.LOGDEBUG)
+    log("General", f"tmdb_search: Searching TMDB (length={len(query)}, type={media_type}, "
+        f"year={year})", xbmc.LOGDEBUG)
 
     api = ApiTmdb()
     results = api.search(query, media_type, year)
@@ -348,7 +348,7 @@ def _handle_tmdb_search(args: dict) -> None:
         xbmcgui.Dialog().notification(
             xbmc.getLocalizedString(137), xbmc.getLocalizedString(284),
             xbmcgui.NOTIFICATION_INFO, 3000)
-        log("General", f"tmdb_search: No results found for '{query}'", xbmc.LOGDEBUG)
+        log("General", "tmdb_search: No results found", xbmc.LOGDEBUG)
         return
 
     log("General", f"tmdb_search: Found {len(results)} results", xbmc.LOGDEBUG)
