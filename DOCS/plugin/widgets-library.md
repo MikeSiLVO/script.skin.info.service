@@ -754,7 +754,7 @@ Seasonal movie collections filtered by TMDB tags.
 
 ## Similar Artists
 
-Library artists similar to a given artist, matched via Last.fm data.
+Library artists similar to a given artist, matched via ListenBrainz data.
 
 ### Usage
 
@@ -785,8 +785,8 @@ Library artists similar to a given artist, matched via Last.fm data.
 
 ### Behavior
 
-1. Library artists that Last.fm lists as similar to the given artist
-2. In Last.fm's order, up to `limit`, with library artwork
+1. Library artists that ListenBrainz lists as similar to the given artist
+2. Closest first, up to `limit`, with library artwork
 
 **Widget Type:** Artist
 

@@ -87,13 +87,13 @@ Both contexts can be active simultaneously - you can browse the library while pl
 
 **Prefix:** `SkinInfo.MusicVideo.Online.*`
 
-Properties fetched from AudioDB, Last.fm, Wikipedia, and Fanart.tv when music video items or music video artist nodes are focused.
+Properties fetched from AudioDB, Wikipedia, and Fanart.tv when music video items or music video artist nodes are focused.
 
 ### Artist
 
 | Property           | Description                                |
 |--------------------|--------------------------------------------|
-| `Artist.Bio`       | Artist biography (AudioDB / Last.fm)       |
+| `Artist.Bio`       | Artist biography (AudioDB)                 |
 | `Artist.FanArt`    | Current fanart URL (rotates automatically) |
 | `Artist.FanArt.Count` | Total fanart images available           |
 | `Artist.Thumb`     | Artist thumbnail (Fanart.tv / AudioDB)     |
@@ -104,17 +104,13 @@ Properties fetched from AudioDB, Last.fm, Wikipedia, and Fanart.tv when music vi
 
 | Property           | Description                           |
 |--------------------|---------------------------------------|
-| `Track.Wiki`       | Track description (Last.fm / Wikipedia / AudioDB) |
-| `Track.Tags`       | Top tags (" / " separated, up to 10) |
-| `Track.Listeners`  | Last.fm listener count                |
-| `Track.Playcount`  | Last.fm global play count             |
+| `Track.Wiki`       | Track description (Wikipedia / AudioDB) |
 
 ### Album
 
 | Property           | Description                           |
 |--------------------|---------------------------------------|
-| `Album.Wiki`       | Album description (Last.fm / Wikipedia / AudioDB) |
-| `Album.Tags`       | Top tags (" / " separated, up to 10) |
+| `Album.Wiki`       | Album description (Wikipedia / AudioDB) |
 | `Album.Label`      | Record label                          |
 
 ### Example
@@ -144,7 +140,7 @@ Properties fetched from AudioDB, Last.fm, Wikipedia, and Fanart.tv when music vi
 
 ## Music Player Online Properties
 
-Properties fetched from AudioDB, Last.fm, Wikipedia, MusicBrainz, and Fanart.tv during playback. Works with library items, local files, and radio addon streams.
+Properties fetched from AudioDB, Wikipedia, MusicBrainz, ListenBrainz, and Fanart.tv during playback. Works with library items, local files, and radio addon streams.
 
 Audio and music video playback use separate prefixes:
 
@@ -158,14 +154,14 @@ Audio and music video playback use separate prefixes:
 | Property           | Description                                |
 |--------------------|--------------------------------------------|
 | `Artist.Name`      | Artist name                                |
-| `Artist.Bio`       | Artist biography (AudioDB / Last.fm)       |
+| `Artist.Bio`       | Artist biography (AudioDB)                 |
 | `Artist.FanArt`    | Current fanart URL (rotates automatically) |
 | `Artist.FanArt.Count` | Total fanart images available           |
 | `Artist.Thumb`     | Artist thumbnail (Fanart.tv / AudioDB)     |
 | `Artist.Clearlogo` | Artist clearlogo (Fanart.tv / AudioDB)     |
 | `Artist.Banner`    | Artist banner (Fanart.tv / AudioDB)        |
 | `Artist.Discography.<N>.Name` | Studio albums, `<N>` 1 to 10: the ten newest, oldest first (MusicBrainz) |
-| `Artist.Similar.<N>.Name` | Similar artists, `<N>` 1 to 10 (Last.fm) |
+| `Artist.Similar.<N>.Name` | Similar artists, `<N>` 1 to 10 (ListenBrainz) |
 
 ### Track
 
@@ -173,10 +169,7 @@ Populated when a track title is available.
 
 | Property           | Description                           |
 |--------------------|---------------------------------------|
-| `Track.Wiki`       | Track description (Last.fm / Wikipedia / AudioDB) |
-| `Track.Tags`       | Top tags (" / " separated, up to 10) |
-| `Track.Listeners`  | Last.fm listener count                |
-| `Track.Playcount`  | Last.fm global play count             |
+| `Track.Wiki`       | Track description (Wikipedia / AudioDB) |
 
 ### Album
 
@@ -184,8 +177,7 @@ Populated when an album name is available.
 
 | Property           | Description                           |
 |--------------------|---------------------------------------|
-| `Album.Wiki`       | Album description (Last.fm / Wikipedia / AudioDB) |
-| `Album.Tags`       | Top tags (" / " separated, up to 10) |
+| `Album.Wiki`       | Album description (Wikipedia / AudioDB) |
 | `Album.Label`      | Record label                          |
 
 Fanart rotates at the [slideshow refresh interval](../tools/slideshow.md#skininfoslideshowrefreshinterval).

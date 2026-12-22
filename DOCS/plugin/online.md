@@ -74,7 +74,7 @@ Two modes available:
 
 \* Provide one of: `dbid`, `tmdb_id`, or `imdb_id`
 
-**Note:** For episodes, the parent TV show's online data is returned. For music videos, data comes from AudioDB, Last.fm, and Fanart.tv instead of TMDb.
+**Note:** For episodes, the parent TV show's online data is returned. For music videos, data comes from AudioDB, Wikipedia, and Fanart.tv instead of TMDb.
 
 ---
 
@@ -198,9 +198,6 @@ Populated when the music video has a title and artist.
 | Property            | Description                          |
 |---------------------|--------------------------------------|
 | `Track.Wiki`        | Track description / wiki             |
-| `Track.Tags`        | Top tags (" / " separated, up to 10) |
-| `Track.Listeners`   | Last.fm listener count               |
-| `Track.Playcount`   | Last.fm global play count            |
 
 ### Album
 
@@ -209,7 +206,6 @@ Populated when the music video has an album and artist.
 | Property            | Description                          |
 |---------------------|--------------------------------------|
 | `Album.Wiki`        | Album description / wiki             |
-| `Album.Tags`        | Top tags (" / " separated, up to 10) |
 | `Album.Label`       | Record label                         |
 
 ---

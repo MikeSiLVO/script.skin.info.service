@@ -22,8 +22,7 @@ FOCUS_LABELS: Final = ("ListItem.DBType", "ListItem.DBID", "ListItem.Property(mu
 _ONLINE_KEYS = (
     "Artist.Bio", "Artist.FanArt", "Artist.FanArt.Count",
     "Artist.Thumb", "Artist.Clearlogo", "Artist.Banner",
-    "Track.Wiki", "Track.Tags", "Track.Listeners", "Track.Playcount",
-    "Album.Wiki", "Album.Tags", "Album.Label",
+    "Track.Wiki", "Album.Wiki", "Album.Label",
 )
 
 
