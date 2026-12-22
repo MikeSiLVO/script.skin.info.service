@@ -61,7 +61,7 @@ All sources are checked shortly after movie playback begins.
 
 ## Window Properties
 
-Properties set on fullscreen video window (12901) during movie playback:
+Properties set on fullscreen video window (12005) during movie playback:
 
 | Property | Values | Description |
 |----------|--------|-------------|
