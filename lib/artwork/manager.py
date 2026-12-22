@@ -951,13 +951,11 @@ class ArtworkSelection:
             log.pop(0)
 
     def _handle_user_cancel(self, queue_entry: QueueEntry, applied_any: bool) -> str:
-        """Mark the item completed if anything was applied before the cancel, else pending."""
+        """Keep the item pending for the next review, counting it as applied if any art was."""
         if applied_any:
-            db_queue.update_queue_status(queue_entry.media_type, queue_entry.dbid, 'completed')
-            return 'applied'
-        else:
-            db_queue.update_queue_status(queue_entry.media_type, queue_entry.dbid, 'pending')
-            return 'cancel'
+            self.stats['applied'] += 1
+        db_queue.update_queue_status(queue_entry.media_type, queue_entry.dbid, 'pending')
+        return 'cancel'
 
     def _apply_selected_artwork(
         self,
