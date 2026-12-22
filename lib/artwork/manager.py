@@ -232,6 +232,12 @@ def _extract_downloadable_art(media_type: str, art_dict: Dict[str, str]) -> Dict
     return downloadable
 
 
+def _wants_actor_images(media_type: str) -> bool:
+    """Whether to download actor images: for movies and TV shows, while the setting is on."""
+    return (media_type in ('movie', 'tvshow')
+            and ADDON.getSettingBool("download.include_actor_images"))
+
+
 def download_item_artwork(dbid: Optional[str], dbtype: Optional[str]) -> None:
     """Download library art for one item or a whole show; args fall back to ListItem."""
     dbid, dbtype = focused_item(dbid, dbtype)
@@ -397,7 +403,7 @@ def download_item_artwork(dbid: Optional[str], dbtype: Optional[str]) -> None:
             progress.close()
             return
 
-        if media_type in ('movie', 'tvshow'):
+        if _wants_actor_images(media_type):
             progress.update(95, f"{title}\n{ADDON.getLocalizedString(32981)}")
             file_path = details.get("file", "")
             actor_count = download_actor_images(

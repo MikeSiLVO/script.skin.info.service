@@ -10,7 +10,7 @@ Right-click a movie, TV show, episode, or season and select **Download Artwork**
 
 **What gets downloaded:**
 - All artwork stored in Kodi's library (poster, fanart, banner, etc.)
-- Actor images to the `.actors` folder (movies and TV shows)
+- Actor images to the `.actors` folder (movies and TV shows), unless **Include Actor Images** is off
 
 **TV Shows:** Downloads artwork for the show, all seasons, and all episodes.
 
@@ -46,6 +46,7 @@ View results from the last download operation.
 | When File Already Exists | Skip or overwrite existing files |
 | Use Movie Filename Prefix | `Movie-poster.jpg` vs `poster.jpg` |
 | Use Music Video Filename Prefix | `Video-poster.jpg` vs `poster.jpg` |
+| Include Actor Images | Download actor images with a movie or TV show from the context menu (enabled by default) |
 | Include TV Episode Guest Stars | Download guest stars from all episodes (disabled by default) |
 | Include Episode Thumbnails | Download episode thumbnails during bulk operations (disabled by default) |
 

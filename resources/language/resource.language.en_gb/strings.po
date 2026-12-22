@@ -2480,6 +2480,14 @@ msgctxt "#32977"
 msgid "Language for online metadata from TMDb, Wikipedia, and TheAudioDB"
 msgstr ""
 
+msgctxt "#32978"
+msgid "Include Actor Images"
+msgstr ""
+
+msgctxt "#32979"
+msgid "Download actor images too when downloading a movie or TV show's artwork from the context menu"
+msgstr ""
+
 #. Actor image download feature (context menu)
 msgctxt "#32981"
 msgid "Downloading actor images..."
