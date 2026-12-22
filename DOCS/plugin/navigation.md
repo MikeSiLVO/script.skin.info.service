@@ -148,7 +148,7 @@ The property just marks which letters have no matching item. The skin decides wh
 
 Or drop the empty letters entirely with `showall=false` so the bar only shows letters that have items.
 
-On very large containers (roughly 10,000+ items) the check is skipped and every letter shows as available, so `IsNotAvailable` won't appear there.
+On very large containers (roughly 10,000+ items) the check is skipped and every letter shows as available, so `IsNotAvailable` won't appear there. The same happens when the bar loads while a dialog is open, until its next reload.
 
 ---
 

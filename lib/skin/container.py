@@ -285,18 +285,17 @@ def _alphabetic_sort(target: str) -> bool:
     )
 
 
-def _container_too_large(target: str) -> bool:
-    """True when the container holds more items than the probe grid can address."""
+def _container_scannable(target: str) -> bool:
+    """True when the item count is readable, which a dialog on top prevents, and fits the grid."""
     label = f'Container({target}).NumAllItems'
-    try:
-        count = int(read_labels((label,))[label] or 0)
-    except ValueError:
+    count = read_labels((label,))[label]
+    if not count.isdigit():
         return False
-    if count > _LETTER_GRID:
+    if int(count) > _LETTER_GRID:
         log('SkinUtils', f'letter_jump: {count} items exceed the probe grid; plain bar',
             xbmc.LOGINFO)
-        return True
-    return False
+        return False
+    return True
 
 
 def _probe_letters(target: str, indexes: list) -> dict[int, str]:
@@ -358,13 +357,13 @@ def _available_sort_letters(target: str, descending: bool) -> set[str]:
 
 
 def handle_letter_jump_list(handle: int, params: dict) -> None:
-    """Plugin entry for the letter-jump bar: A-Z plus '#', marking letters the container lacks."""
+    """Plugin entry for the letter-jump bar: A-Z plus '#', can mark or drop empty letters."""
     from urllib.parse import quote
     target = params.get('target', ['50'])[0]
     showall = params.get('showall', ['true'])[0].lower() != 'false'
     want_available = params.get('available', ['false'])[0].lower() == 'true' or not showall
 
-    if want_available and (_container_too_large(target) or not _alphabetic_sort(target)):
+    if want_available and not (_container_scannable(target) and _alphabetic_sort(target)):
         want_available = False
         showall = True  # the bar can't be compacted or dimmed without the scan
 
