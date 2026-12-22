@@ -2544,8 +2544,16 @@ msgid "Online Service"
 msgstr "在线服务"
 
 msgctxt "#32977"
-msgid "Language for online metadata from TMDb, Last.fm, and TheAudioDB"
-msgstr "来自 TMDb、Last.fm 和 TheAudioDB 的在线元数据的语言"
+msgid "Language for online metadata from TMDb, Wikipedia, and TheAudioDB"
+msgstr ""
+
+msgctxt "#32978"
+msgid "Include Actor Images"
+msgstr ""
+
+msgctxt "#32979"
+msgid "Download actor images too when downloading a movie or TV show's artwork from the context menu"
+msgstr ""
 
 #. Actor image download feature (context menu)
 msgctxt "#32981"
@@ -2623,6 +2631,10 @@ msgstr "在 NFO 文件中包含观看状态"
 msgctxt "#32999"
 msgid "Write playcount and last-played date to NFO files. Turn off to keep watched state out of your NFO files."
 msgstr "将播放次数和上次播放日期写入 NFO 文件。关闭以将观看状态排除在 NFO 文件之外。"
+
+#~ msgctxt "#32977"
+#~ msgid "Language for online metadata from TMDb, Last.fm, and TheAudioDB"
+#~ msgstr "来自 TMDb、Last.fm 和 TheAudioDB 的在线元数据的语言"
 
 #~ msgctxt "#32593"
 #~ msgid "Scan cancelled. Found: {0} | Cached: {1} | Existing: {2}"

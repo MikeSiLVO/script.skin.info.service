@@ -2544,8 +2544,16 @@ msgid "Online Service"
 msgstr "Servei en línia"
 
 msgctxt "#32977"
-msgid "Language for online metadata from TMDb, Last.fm, and TheAudioDB"
-msgstr "Idioma de les metadades en línia de TMDb, Last.fm i TheAudioDB"
+msgid "Language for online metadata from TMDb, Wikipedia, and TheAudioDB"
+msgstr ""
+
+msgctxt "#32978"
+msgid "Include Actor Images"
+msgstr ""
+
+msgctxt "#32979"
+msgid "Download actor images too when downloading a movie or TV show's artwork from the context menu"
+msgstr ""
 
 #. Actor image download feature (context menu)
 msgctxt "#32981"
@@ -2623,3 +2631,7 @@ msgstr "Inclou l'estat de vist als fitxers NFO"
 msgctxt "#32999"
 msgid "Write playcount and last-played date to NFO files. Turn off to keep watched state out of your NFO files."
 msgstr "Escriu el comptador de reproduccions i la data de l'última reproducció als fitxers NFO. Desactiveu-ho per no incloure l'estat de vist als fitxers NFO."
+
+#~ msgctxt "#32977"
+#~ msgid "Language for online metadata from TMDb, Last.fm, and TheAudioDB"
+#~ msgstr "Idioma de les metadades en línia de TMDb, Last.fm i TheAudioDB"
