@@ -2544,8 +2544,16 @@ msgid "Online Service"
 msgstr "Online služba"
 
 msgctxt "#32977"
-msgid "Language for online metadata from TMDb, Last.fm, and TheAudioDB"
-msgstr "Jazyk online metadat z TMDb, Last.fm a TheAudioDB"
+msgid "Language for online metadata from TMDb, Wikipedia, and TheAudioDB"
+msgstr ""
+
+msgctxt "#32978"
+msgid "Include Actor Images"
+msgstr ""
+
+msgctxt "#32979"
+msgid "Download actor images too when downloading a movie or TV show's artwork from the context menu"
+msgstr ""
 
 #. Actor image download feature (context menu)
 msgctxt "#32981"
@@ -2623,6 +2631,10 @@ msgstr "Zahrnout stav zhlédnutí do souborů NFO"
 msgctxt "#32999"
 msgid "Write playcount and last-played date to NFO files. Turn off to keep watched state out of your NFO files."
 msgstr "Zapisovat počet přehrání a datum posledního přehrání do souborů NFO. Vypněte, chcete-li stav zhlédnutí ze souborů NFO vynechat."
+
+#~ msgctxt "#32977"
+#~ msgid "Language for online metadata from TMDb, Last.fm, and TheAudioDB"
+#~ msgstr "Jazyk online metadat z TMDb, Last.fm a TheAudioDB"
 
 #~ msgctxt "#32593"
 #~ msgid "Scan cancelled. Found: {0} | Cached: {1} | Existing: {2}"
