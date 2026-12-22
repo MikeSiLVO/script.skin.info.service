@@ -51,10 +51,10 @@ Keep `reload` as the last parameter. A folder path can contain special character
 Show the letter bar only while the target is sorted alphabetically, by comparing the sort method to its localized label:
 
 ```xml
-<visible>String.IsEqual(Container.SortMethod,$LOCALIZE[551]) | String.IsEqual(Container.SortMethod,$LOCALIZE[556]) | String.IsEqual(Container.SortMethod,$LOCALIZE[557]) | String.IsEqual(Container.SortMethod,$LOCALIZE[558]) | String.IsEqual(Container.SortMethod,$LOCALIZE[561])</visible>
+<visible>String.IsEqual(Container.SortMethod,$LOCALIZE[551]) | String.IsEqual(Container.SortMethod,$LOCALIZE[556]) | String.IsEqual(Container.SortMethod,$LOCALIZE[557]) | String.IsEqual(Container.SortMethod,$LOCALIZE[558]) | String.IsEqual(Container.SortMethod,$LOCALIZE[561]) | String.IsEqual(Container.SortMethod,$LOCALIZE[578])</visible>
 ```
 
-- `551` Name, `556` Title, `557` Artist, `558` Album, `561` File
+- `551` Name, `556` Title, `557` Artist, `558` Album, `561` File, `578` Artist / Year
 
 Under a non-alphabetical sort everything falls under `#`. The numeric `Container(50).SortMethod(N)` form also works, but its numbers change between Kodi versions; the labels do not.
 

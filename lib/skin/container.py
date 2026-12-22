@@ -238,7 +238,7 @@ _LETTERS: Final = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'
 _LETTER_GRID: Final = 16384
 _GRID_LEVELS = _LETTER_GRID.bit_length()
 
-_ALPHA_SORT_METHODS = (1, 7, 10, 29, 57)
+_ALPHA_SORT_METHODS = (1, 4, 7, 10, 11, 12, 29, 57)
 
 # below this a sweep is cheaper
 _SWEEP_MAX_ITEMS: Final = 256
