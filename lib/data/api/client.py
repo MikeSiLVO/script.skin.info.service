@@ -301,6 +301,12 @@ class _TrackedAdapter(HTTPAdapter):
         }
 
 
+def _connection_failure(error: requests.exceptions.ConnectionError) -> object:
+    """Cause of a connection error, without the request URL that the error's own text quotes."""
+    cause = error.args[0] if error.args else type(error).__name__
+    return getattr(cause, 'reason', cause)
+
+
 class ApiSession:
     """One provider's HTTP session; a 429 raises RateLimitHit, a set abort flag AbortRequested."""
 
@@ -508,7 +514,8 @@ class ApiSession:
             log("API", f"{self.service_name}: Request timed out", xbmc.LOGWARNING)
             raise RetryableError(self.service_name, "timeout") from None
         except requests.exceptions.ConnectionError as e:
-            log("API", f"{self.service_name}: Connection error: {e}", xbmc.LOGWARNING)
+            log("API", f"{self.service_name}: Connection error: {_connection_failure(e)}",
+                xbmc.LOGWARNING)
             raise RetryableError(self.service_name, "connection error") from None
         except Exception as e:
             log("API", f"{self.service_name}: Request failed: {type(e).__name__}", xbmc.LOGWARNING)
@@ -558,7 +565,8 @@ class ApiSession:
             log("API", f"{self.service_name}: Request timed out", xbmc.LOGWARNING)
             raise RetryableError(self.service_name, "timeout") from None
         except requests.exceptions.ConnectionError as e:
-            log("API", f"{self.service_name}: Connection error: {e}", xbmc.LOGWARNING)
+            log("API", f"{self.service_name}: Connection error: {_connection_failure(e)}",
+                xbmc.LOGWARNING)
             raise RetryableError(self.service_name, "connection error") from None
         except Exception as e:
             log("API", f"{self.service_name}: Request failed: {type(e).__name__}", xbmc.LOGWARNING)

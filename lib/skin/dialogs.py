@@ -58,7 +58,7 @@ def _execute_builtin_list(builtins: str) -> None:
     parts.append(current)
     for builtin in (part.strip() for part in parts):
         if builtin:
-            log('Dialogs', f"Executing builtin: {builtin}", xbmc.LOGDEBUG)
+            log('Dialogs', f"Executing builtin (length={len(builtin)})", xbmc.LOGDEBUG)
             xbmc.executebuiltin(builtin)
 
 

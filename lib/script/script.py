@@ -305,7 +305,7 @@ def _handle_person_search(args: dict) -> None:
 
 
 def _handle_tmdb_search(args: dict) -> None:
-    """Search TMDB by keyboard, publish the pick, open its info on request; `:YYYY` sets a year."""
+    """Search TMDB by keyboard (`:YYYY` year), publish pick, open info and run builtins if asked."""
     import xbmcgui
     import re
     from lib.data.api.tmdb import ApiTmdb
@@ -407,7 +407,8 @@ def _handle_tmdb_search(args: dict) -> None:
     if doneaction:
         for builtin in doneaction.split('|'):
             if builtin.strip():
-                log("General", f"tmdb_search: Executing builtin: {builtin.strip()}", xbmc.LOGDEBUG)
+                log("General", f"tmdb_search: Executing builtin (length={len(builtin.strip())})",
+                    xbmc.LOGDEBUG)
                 xbmc.executebuiltin(builtin.strip())
 
 
