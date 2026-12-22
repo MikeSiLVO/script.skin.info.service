@@ -23,8 +23,9 @@ from lib.data.database.music import (
     get_cached_track,
 )
 from lib.kodi.client import log
+from lib.kodi.formatters import format_number
 from lib.kodi.settings import KodiSettings
-from lib.kodi.utilities import MULTI_VALUE_SEP
+from lib.kodi.utilities import MULTI_VALUE_SEP, join_multi
 
 _LIST_SIZE: Final = 10
 
@@ -304,13 +305,26 @@ def fetch_artist_online_data(
                              mbid=primary_mbid)
 
 
+def _fetch_play_counts(artist: str, track: str, audiodb: Optional[dict], abort_flag) -> None:
+    """Fetch and cache a track's play counts unless cached or AudioDB has no recording id."""
+    recording = (audiodb or {}).get('strMusicBrainzID')
+    if not recording or get_cached_track(SOURCE_LISTENBRAINZ, artist, track) is not None:
+        return
+    from lib.data.api.listenbrainz import get_listenbrainz
+    counts = _fetch_source(
+        "ListenBrainz play counts",
+        lambda: get_listenbrainz().get_recording_popularity(recording, abort_flag))
+    if counts is not None:
+        cache_track(SOURCE_LISTENBRAINZ, counts, artist, track)
+
+
 def fetch_track_online_data(
     artist: str,
     track: str,
     *,
     abort_flag=None,
 ) -> Optional[dict]:
-    """Fetch and cache track metadata from Wikipedia and AudioDB."""
+    """Fetch and cache track metadata from Wikipedia and AudioDB, and ListenBrainz play counts."""
     if not artist or not track:
         return None
 
@@ -318,6 +332,7 @@ def fetch_track_online_data(
     cached_wiki = get_cached_track(SOURCE_WIKIPEDIA, artist, track, lang=lang)
     cached_audiodb = get_cached_track(SOURCE_AUDIODB, artist, track)
     if cached_wiki is not None and cached_audiodb is not None:
+        _fetch_play_counts(artist, track, cached_audiodb, abort_flag)
         return cached_wiki or cached_audiodb or None
 
     from lib.data.api.audiodb import get_audiodb
@@ -340,6 +355,7 @@ def fetch_track_online_data(
         cache_track(SOURCE_WIKIPEDIA, wiki_data, artist, track, lang=lang)
     if audiodb_data is not None:
         cache_track(SOURCE_AUDIODB, audiodb_data, artist, track)
+    _fetch_play_counts(artist, track, cached_audiodb or audiodb_data, abort_flag)
 
     return cached_wiki or wiki_data or cached_audiodb or audiodb_data or None
 
@@ -395,12 +411,25 @@ def _description(wikipedia: Optional[dict], audiodb: Optional[dict]) -> str:
             or audiodb.get('strDescriptionEN') or '')
 
 
+def _tags(audiodb: Optional[dict]) -> str:
+    """AudioDB's genre, style, mood and theme as one multi-value string, each once."""
+    values = [(audiodb or {}).get(key) for key in ('strGenre', 'strStyle', 'strMood', 'strTheme')]
+    # AudioDB fills an unset field with dots
+    return join_multi(list(dict.fromkeys(v for v in values if v and v.strip('. '))))
+
+
 def extract_track_properties(artist: str, track: str) -> Dict[str, str]:
     """Extract displayable properties from cached track data."""
     lang = KodiSettings.online_metadata_language()
-    wiki = _description(get_cached_track(SOURCE_WIKIPEDIA, artist, track, lang=lang),
-                        get_cached_track(SOURCE_AUDIODB, artist, track))
-    return {'Wiki': wiki} if wiki else {}
+    audiodb = get_cached_track(SOURCE_AUDIODB, artist, track)
+    counts = get_cached_track(SOURCE_LISTENBRAINZ, artist, track) or {}
+    props = {
+        'Wiki': _description(get_cached_track(SOURCE_WIKIPEDIA, artist, track, lang=lang), audiodb),
+        'Tags': _tags(audiodb),
+        'Listeners': format_number(counts.get('total_user_count')),
+        'Playcount': format_number(counts.get('total_listen_count')),
+    }
+    return {name: value for name, value in props.items() if value}
 
 
 def _find_artist_mbid(name: str) -> str:
@@ -454,6 +483,10 @@ def extract_album_properties(artist: str, album: str, *, mbid: str = '') -> Dict
         get_cached_album(SOURCE_WIKIPEDIA, artist=artist, album=album, lang=lang), audiodb_data)
     if wiki:
         props['Wiki'] = wiki
+
+    tags = _tags(audiodb_data)
+    if tags:
+        props['Tags'] = tags
 
     if isinstance(audiodb_data, dict):
         label = audiodb_data.get('strLabel') or ''

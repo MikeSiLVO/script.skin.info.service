@@ -1,4 +1,4 @@
-"""ListenBrainz artists similar to a given one, from what the same people listen to."""
+"""ListenBrainz similar artists and track play counts, from its users' listens."""
 from __future__ import annotations
 
 import threading
@@ -11,9 +11,10 @@ _ALGORITHM: Final = ("session_based_days_7500_session_300_contribution_5_thresho
 
 
 class ApiListenBrainz:
-    """ListenBrainz dataset client; needs no key."""
+    """ListenBrainz client for similar artists and play counts; needs no key."""
 
     BASE_URL = "https://labs.api.listenbrainz.org"
+    API_URL = "https://api.listenbrainz.org/1"
 
     def __init__(self):
         self.session = ApiSession(
@@ -34,6 +35,14 @@ class ApiListenBrainz:
                                 params={"artist_mbids": artist_mbid, "algorithm": _ALGORITHM},
                                 abort_flag=abort_flag)
         return {"artists": data} if isinstance(data, list) else None
+
+    def get_recording_popularity(self, recording_mbid: str, abort_flag=None) -> Optional[dict]:
+        """Get a recording's `total_user_count` and `total_listen_count`, null when unheard."""
+        # a POST can't be dropped mid-request at shutdown
+        data = self.session.post(f"{self.API_URL}/popularity/recording",
+                                 json_data={"recording_mbids": [recording_mbid]},
+                                 abort_flag=abort_flag, timeout=(3.0, 4.0))
+        return data[0] if isinstance(data, list) and data else None
 
 
 _SHARED: Optional[ApiListenBrainz] = None

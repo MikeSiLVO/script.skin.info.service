@@ -87,7 +87,7 @@ Both contexts can be active simultaneously - you can browse the library while pl
 
 **Prefix:** `SkinInfo.MusicVideo.Online.*`
 
-Properties fetched from AudioDB, Wikipedia, and Fanart.tv when music video items or music video artist nodes are focused.
+Properties fetched from AudioDB, Wikipedia, ListenBrainz, and Fanart.tv when music video items or music video artist nodes are focused.
 
 ### Artist
 
@@ -105,12 +105,16 @@ Properties fetched from AudioDB, Wikipedia, and Fanart.tv when music video items
 | Property           | Description                           |
 |--------------------|---------------------------------------|
 | `Track.Wiki`       | Track description (Wikipedia / AudioDB) |
+| `Track.Tags`       | Genre, style, mood and theme (" / " separated) (AudioDB) |
+| `Track.Listeners`  | ListenBrainz listener count           |
+| `Track.Playcount`  | ListenBrainz play count               |
 
 ### Album
 
 | Property           | Description                           |
 |--------------------|---------------------------------------|
 | `Album.Wiki`       | Album description (Wikipedia / AudioDB) |
+| `Album.Tags`       | Genre, style, mood and theme (" / " separated) (AudioDB) |
 | `Album.Label`      | Record label                          |
 
 ### Example
@@ -170,6 +174,9 @@ Populated when a track title is available.
 | Property           | Description                           |
 |--------------------|---------------------------------------|
 | `Track.Wiki`       | Track description (Wikipedia / AudioDB) |
+| `Track.Tags`       | Genre, style, mood and theme (" / " separated) (AudioDB) |
+| `Track.Listeners`  | ListenBrainz listener count           |
+| `Track.Playcount`  | ListenBrainz play count               |
 
 ### Album
 
@@ -178,6 +185,7 @@ Populated when an album name is available.
 | Property           | Description                           |
 |--------------------|---------------------------------------|
 | `Album.Wiki`       | Album description (Wikipedia / AudioDB) |
+| `Album.Tags`       | Genre, style, mood and theme (" / " separated) (AudioDB) |
 | `Album.Label`      | Record label                          |
 
 Fanart rotates at the [slideshow refresh interval](../tools/slideshow.md#skininfoslideshowrefreshinterval).

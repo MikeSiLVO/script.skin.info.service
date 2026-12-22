@@ -80,10 +80,12 @@ def _has_audiodb_text(data: dict, base: str) -> bool:
     return any(data.get(f'{base}{suffix}') for suffix in set(_AUDIODB_LANG_MAP.values()))
 
 
-def _has_description(data: dict, source: str) -> bool:
-    """True if a track or album response has description text."""
+def _has_content(data: dict, source: str) -> bool:
+    """True if a track or album response has a description, or a play count from ListenBrainz."""
     if source == SOURCE_AUDIODB:
         return _has_audiodb_text(data, 'strDescription')
+    if source == SOURCE_LISTENBRAINZ:
+        return bool(data.get('total_listen_count'))
     return bool(data.get('summary'))
 
 
@@ -249,7 +251,7 @@ def cache_album(source: str, data: dict, *, mbid: str = '', artist: str = '',
         return
     if lang:
         key = f'{key}:{lang}'
-    has_content = _has_description(data, source)
+    has_content = _has_content(data, source)
     ttl = _album_ttl_hours(data, source) if has_content else 0
     _cache_entry('album', source, key, data, has_content, ttl)
 
@@ -271,7 +273,7 @@ def cache_track(source: str, data: dict, artist: str, track: str, lang: str = ''
         return
     if lang:
         key = f'{key}:{lang}'
-    has_content = _has_description(data, source)
+    has_content = _has_content(data, source)
     ttl = _track_ttl_hours(source) if has_content else 0
     _cache_entry('track', source, key, data, has_content, ttl)
 
