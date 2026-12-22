@@ -13,8 +13,8 @@ from lib.data.database import queue as db_queue
 from lib.data.database import workflow as db_workflow
 from lib.data.database.queue import QueueEntry, ArtItemEntry
 from lib.kodi.client import (
-    request, extract_result, get_item_details, decode_image_url, is_inherited_art,
-    KODI_GET_DETAILS_METHODS,
+    request, extract_result, get_item_details, decode_art_dict, decode_image_url,
+    is_inherited_art, KODI_GET_DETAILS_METHODS,
 )
 from lib.download.artwork import DownloadArtwork, download_item_art
 from lib.artwork.dialogs.select import show_artwork_selection_dialog
@@ -899,7 +899,7 @@ class ArtworkSelection:
         return pending_items, current_art
 
     def _get_current_artwork(self, media_type: str, dbid: int) -> Dict[str, Any]:
-        """Get an item's current artwork from Kodi, remembered for the rest of the review."""
+        """Get an item's current artwork, generated images left out, remembered for the review."""
         cache_key = (media_type, dbid)
 
         if cache_key in self._current_art_cache:
@@ -921,7 +921,7 @@ class ArtworkSelection:
         if not isinstance(details, dict):
             return {}
 
-        current_art = details.get('art', {}) or {}
+        current_art = decode_art_dict(details.get('art') or {})
 
         self._current_art_cache[cache_key] = current_art
 

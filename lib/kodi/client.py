@@ -388,8 +388,8 @@ def is_inherited_art(media_type: str, art_type: str) -> bool:
     return False
 
 
-def _decode_art_dict(art: Dict[str, str]) -> Dict[str, str]:
-    """Decode URLs in an art dict, dropping entries that decode to `image://video@...` wrappers."""
+def decode_art_dict(art: Dict[str, str]) -> Dict[str, str]:
+    """Decode URLs in an art dict, dropping generated images (`image://<type>@...` wrappers)."""
     if not art:
         return art
 
@@ -458,7 +458,7 @@ def get_library_items(media_types: List[str], properties: List[str], *,
                     item['dbid'] = dbid
 
                 if decode_urls and 'art' in item and isinstance(item['art'], dict):
-                    item['art'] = _decode_art_dict(item['art'])
+                    item['art'] = decode_art_dict(item['art'])
 
                 if filter_func and not filter_func(item):
                     continue
@@ -493,7 +493,7 @@ def get_library_items(media_types: List[str], properties: List[str], *,
                                 season['dbid'] = season_id
 
                             if decode_urls and 'art' in season and isinstance(season['art'], dict):
-                                season['art'] = _decode_art_dict(season['art'])
+                                season['art'] = decode_art_dict(season['art'])
 
                             if filter_func and not filter_func(season):
                                 continue

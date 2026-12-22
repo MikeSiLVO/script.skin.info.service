@@ -8,7 +8,8 @@ from typing import Optional, List, Sequence, Final
 
 from lib.data.database import queue as db_queue
 from lib.data.database.queue import ArtItemEntry, QueueEntry
-from lib.kodi.client import get_item_details, request, KODI_SET_DETAILS_METHODS
+from lib.kodi.client import (
+    decode_art_dict, get_item_details, request, KODI_SET_DETAILS_METHODS)
 from lib.kodi.settings import KodiSettings
 from lib.kodi.utilities import get_preferred_language_code, normalize_language_tag
 from lib.artwork.utilities import compare_art_quality, sort_artwork_by_popularity
@@ -173,7 +174,7 @@ class ArtworkAuto:
         details = get_item_details(media_type, dbid, ['art'])
         if not isinstance(details, dict):
             raise ValueError(f"Kodi returned no art for {media_type} {dbid}")
-        current_art = details.get('art') or {}
+        current_art = decode_art_dict(details.get('art') or {})
         return [item for item in db_queue.get_art_items_for_queue(media_type, dbid)
                 if item.review_mode == db_queue.ARTITEM_REVIEW_MISSING
                 and not current_art.get(item.art_type)]
