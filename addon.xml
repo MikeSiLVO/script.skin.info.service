@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="script.skin.info.service"
 	   name="Skin Info Service"
-	   version="2.0.4~beta1"
+	   version="2.0.4"
 	   provider-name="MikeSiLVO">
 	<requires>
 		<import addon="xbmc.python" version="3.0.1" />
@@ -36,13 +36,22 @@
 			<fanart>fanart.jpg</fanart>
 		</assets>
 		<news>
-2.0.4~beta1
+2.0.4
 - Letter bar shows which letters are available when sorted by Album, File or Artist / Year
-- Letter bar no longer disables letters that have items in large lists
+- Letter bar no longer disables letters that have items, in large lists or when it loads behind a dialog
 - Last.fm replaced by ListenBrainz (similar artists, play counts) and TheAudioDB (tags). Property names are the same, only a Last.fm logo or label in a skin needs changing
 - New setting to leave out actor images when downloading artwork from the context menu
+- New Album.Year property in the online music info, the year an album first came out
+- Online music info is now found for albums with endings like (Remastered) or (Deluxe Edition)
 - Music details no longer stay blank for days after a failed online lookup
 - Cancel in manual artwork review always ends the review, unfinished titles come back next time
+- Auto-Fill Missing Artwork no longer replaces artwork picked in a manual review
+- TV show artwork downloads to the right folder when the folder name has a dot, like Mr. Robot
+- Artwork downloads keep going for other sites when one site is too busy
+- A failed or canceled artwork download no longer deletes the picture it was replacing
+- Online album and track info from one song no longer stays on the next in playlists and streams
+- Large movie sets no longer leave their info behind on the next item
+- API keys, tokens and logins no longer show up in the Kodi log
 		</news>
 		<summary lang="ca_ES">Proporciona informació multimèdia i imatges detallades a les aparences.</summary>
 		<summary lang="cs_CZ">Poskytuje vzhledům podrobné informace o médiích a grafiku.</summary>
