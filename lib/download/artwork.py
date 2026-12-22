@@ -112,7 +112,7 @@ class DownloadArtwork:
             log("Download", "Empty local_path provided", xbmc.LOGERROR)
             return False, "Empty local_path", 0, self.ERROR_INPUT
 
-        hostname = urllib.parse.urlparse(url).netloc
+        hostname = urllib.parse.urlparse(url).netloc.rsplit('@', 1)[-1]
         now = time.time()
 
         if now < self.provider_blocked_until.get(hostname, 0.0):

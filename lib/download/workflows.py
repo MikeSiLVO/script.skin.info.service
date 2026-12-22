@@ -525,12 +525,12 @@ def download_scope_artwork(scope: str, media_filter: Optional[List[str]] = None,
 
 
 def format_folder_section(folder_stats: Optional[Dict[str, int]]) -> List[str]:
-    """Format the per-folder download breakdown, or [] when there is none."""
+    """Format the per-folder download breakdown, logins redacted, or [] when there is none."""
     if not folder_stats:
         return []
     lines = ["", _FOLDER_HEADING, ""]
     for folder_path, count in sorted(folder_stats.items(), key=lambda x: x[0]):
-        lines.append(f"{count} files - {folder_path}")
+        lines.append(f"{count} files - {redact(folder_path)}")
     return lines
 
 
