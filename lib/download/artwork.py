@@ -158,9 +158,7 @@ class DownloadArtwork:
                     response.close()
                     return False, f"Cannot create directory: {parent_dir}", 0, self.ERROR_DIRECTORY
 
-            bytes_written = self._write_file_stream(
-                full_path, response, abort_flag, progress_callback
-            )
+            bytes_written = self._save_image(full_path, response, abort_flag, progress_callback)
             self.listing.note_written(local_path + '.' + ext)
 
             if existing_file_mode == 'overwrite':
@@ -210,6 +208,23 @@ class DownloadArtwork:
         """Get the file extension for the response's Content-Type, or None if unrecognized."""
         content_type = response.headers.get('Content-Type', '').split(';')[0].strip()
         return self.CONTENT_TYPE_MAP.get(content_type)
+
+    def _save_image(self, path: str, response, abort_flag=None,
+                    progress_callback: Optional[Callable[[int], None]] = None) -> int:
+        """Save an image and return its size, keeping the old file until the new one is complete."""
+        if not xbmcvfs.exists(path):
+            return self._write_file_stream(path, response, abort_flag, progress_callback)
+
+        partial = path + '.part'
+        size = self._write_file_stream(partial, response, abort_flag, progress_callback)
+        if xbmcvfs.delete(path) and xbmcvfs.rename(partial, path):
+            return size
+        # Windows can't delete a file another program has open
+        copied = xbmcvfs.copy(partial, path)
+        xbmcvfs.delete(partial)
+        if not copied:
+            raise IOError(f"Failed to replace {path}")
+        return size
 
     def _write_file_stream(self, path: str, response, abort_flag=None,
                            progress_callback: Optional[Callable[[int], None]] = None) -> int:
