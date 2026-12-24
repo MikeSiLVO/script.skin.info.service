@@ -11,8 +11,7 @@ from typing import Optional, Tuple, Dict, Callable, Final
 
 from lib.kodi.client import log, get_item_details, request, extract_result
 from lib.kodi.settings import KodiSettings
-from lib.data.api.client import ApiSession
-from lib.data.api.client import RetryableError
+from lib.data.api.client import AbortRequested, ApiSession, RateLimitHit, RetryableError
 from lib.infrastructure.paths import (
     vfs_ensure_dir_slash, vfs_dirname, DirectoryListing, PathBuilder, use_basename_for)
 
@@ -185,7 +184,7 @@ class DownloadArtwork:
 
             return True, None, bytes_written, None
 
-        except _DownloadAborted as e:
+        except (_DownloadAborted, AbortRequested) as e:
             return False, str(e), 0, self.ERROR_ABORTED
 
         except _StreamNetworkError as e:
@@ -193,7 +192,7 @@ class DownloadArtwork:
             log("Download", f"Network error streaming {url}: {str(e)}", xbmc.LOGWARNING)
             return False, str(e), 0, self.ERROR_NETWORK
 
-        except RetryableError as e:
+        except (RateLimitHit, RetryableError) as e:
             self._block_provider(hostname)
             log("Download", f"Network error for {url}: {str(e)}", xbmc.LOGWARNING)
             return False, str(e), 0, self.ERROR_NETWORK
