@@ -909,6 +909,24 @@ def _dispatch_dialog(dialog: str, args: dict) -> None:
         log("General", f"Unknown dialog type '{dialog}'", xbmc.LOGERROR)
 
 
+def _notify_api_error(error: Exception) -> bool:
+    """Notify that an online service is unreachable or rate limited; False for any other error."""
+    import xbmcgui
+    from lib.data.api.client import RateLimitHit, RetryableError
+    from lib.infrastructure.dialogs import show_notification
+    from lib.kodi.client import ADDON
+
+    if isinstance(error, RateLimitHit):
+        heading = ADDON.getLocalizedString(32313).format(error.provider)
+        message = ADDON.getLocalizedString(32170)
+    elif isinstance(error, RetryableError):
+        heading, message = error.provider, xbmc.getLocalizedString(1001)
+    else:
+        return False
+    show_notification(heading, message, xbmcgui.NOTIFICATION_WARNING)
+    return True
+
+
 def main() -> None:
     """Script entry: parse `action=` or `dialog=` from argv, dispatch to the matching handler."""
     if len(sys.argv) <= 1:
@@ -941,7 +959,11 @@ def main() -> None:
             xbmc.LOGWARNING)
         return
 
-    handler(args)
+    try:
+        handler(args)
+    except Exception as e:
+        if not _notify_api_error(e):
+            raise
 
 
 if __name__ == "__main__":
