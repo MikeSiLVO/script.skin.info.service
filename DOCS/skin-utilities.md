@@ -407,7 +407,7 @@ Show progress dialog that polls window property for progress value.
 | `progress_info` | Yes      | -                | InfoLabel containing progress value (0-max_value) |
 | `max_value`     | No       | 100              | Completion target                                 |
 | `timeout`       | No       | 200              | Polling cycles before auto-close                  |
-| `polling`       | No       | 0.1              | Seconds between polls                             |
+| `polling`       | No       | 0.1              | Seconds between polls; 0 or less uses the default |
 | `background`    | No       | false            | Use background progress bar                       |
 
 **Behavior:**
