@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: script.skin.info.service\n"
 "POT-Creation-Date: 2024-10-23 00:00+0000\n"
-"PO-Revision-Date: 2026-12-20 11:29+0000\n"
+"PO-Revision-Date: 2026-12-23 13:16+0000\n"
 "Last-Translator: Alfonso Cachero <alfonso.cachero@gmail.com>\n"
 "Language-Team: Spanish (Spain) <https://kodi.weblate.cloud/projects/kodi-add-ons-scripts/script-skin-info-service/es_es/>\n"
 "Language: es_es\n"
@@ -2545,15 +2545,15 @@ msgstr "Servicio Online"
 
 msgctxt "#32977"
 msgid "Language for online metadata from TMDb, Wikipedia, and TheAudioDB"
-msgstr ""
+msgstr "Idioma de los metadatos online de TMDb, Wikipedia y TheAudioDB"
 
 msgctxt "#32978"
 msgid "Include Actor Images"
-msgstr ""
+msgstr "Incluir Imágenes de Actores"
 
 msgctxt "#32979"
 msgid "Download actor images too when downloading a movie or TV show's artwork from the context menu"
-msgstr ""
+msgstr "Descargar también las imágenes de los actores al descargar el arte de una película o programa de TV desde el menú contextual"
 
 #. Actor image download feature (context menu)
 msgctxt "#32981"
