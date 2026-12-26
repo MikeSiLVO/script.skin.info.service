@@ -22,6 +22,7 @@ from lib.data.database.music import (
     get_cached_artist,
     get_cached_artist_list,
     get_cached_track,
+    strip_reissue,
 )
 from lib.data.pvr import normalize
 from lib.kodi.client import log
@@ -33,14 +34,6 @@ _LIST_SIZE: Final = 10
 _TRACK_PROPS: Final = ('Wiki', 'Tags', 'Listeners', 'Playcount')
 _ALBUM_PROPS: Final = ('Wiki', 'Tags', 'Label', 'Year')
 _YEAR = re.compile(r'[12]\d{3}')
-_REISSUE = re.compile(
-    r'(?:\s*[(\[][^()\[\]]*\b(?:remaster(?:ed)?|deluxe|edition|expanded|anniversary|bonus)\b'
-    r'[^()\[\]]*[)\]])+$', re.IGNORECASE)
-
-
-def _strip_reissue(album: str) -> str:
-    """Strip reissue endings such as `(Remastered)` and `[Deluxe Edition]` off an album name."""
-    return _REISSUE.sub('', album) or album
 
 
 def resolve_artist_mbids(artist_name: str, *, mbids: Optional[List[str]] = None,
@@ -61,7 +54,7 @@ def resolve_artist_mbids(artist_name: str, *, mbids: Optional[List[str]] = None,
         if abort_flag and abort_flag.is_requested():
             return [], None
         try:
-            result = audiodb.search_album(primary_name, _strip_reissue(album), abort_flag)
+            result = audiodb.search_album(primary_name, strip_reissue(album), abort_flag)
             if result:
                 mbid = result.get('strMusicBrainzArtistID', '')
                 if mbid:
@@ -384,7 +377,7 @@ def fetch_album_online_data(
     if not artist or not album:
         return None
 
-    album = _strip_reissue(album)
+    album = strip_reissue(album)
     lang = KodiSettings.online_metadata_language()
     cached_wiki = get_cached_album(SOURCE_WIKIPEDIA, artist=artist, album=album, lang=lang)
     cached_audiodb = get_cached_album(SOURCE_AUDIODB, artist=artist, album=album, mbid=mbid)
@@ -492,7 +485,7 @@ def extract_album_properties(artist: str, album: str, *, mbid: str = '',
     """Extract displayable properties from cached album data."""
     props: Dict[str, str] = {}
 
-    album = _strip_reissue(album)
+    album = strip_reissue(album)
     lang = KodiSettings.online_metadata_language()
     audiodb_data = get_cached_album(SOURCE_AUDIODB, artist=artist, album=album, mbid=mbid)
     wiki = _description(

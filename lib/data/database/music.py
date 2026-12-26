@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import random
+import re
 import time
 from datetime import datetime
 from typing import Optional, Final
@@ -19,6 +20,9 @@ from lib.kodi.client import log
 
 # a NUL here would truncate the bound LIKE pattern in invalidate_music_cache
 _KEY_SEP: Final = '\x1f'
+_REISSUE = re.compile(
+    r'(?:\s*[(\[][^()\[\]]*\b(?:remaster(?:ed)?|deluxe|edition|expanded|anniversary|bonus)\b'
+    r'[^()\[\]]*[)\]])+$', re.IGNORECASE)
 
 SOURCE_AUDIODB: Final = 'audiodb'
 SOURCE_LISTENBRAINZ: Final = 'listenbrainz'
@@ -53,11 +57,16 @@ def _artist_key(mbid: str, name: str) -> str:
     return name.lower().strip()
 
 
+def strip_reissue(album: str) -> str:
+    """Strip reissue endings such as `(Remastered)` and `[Deluxe Edition]` off an album name."""
+    return _REISSUE.sub('', album) or album
+
+
 def _album_key(mbid: str, artist: str, album: str) -> str:
-    """Build lookup key for an album: MBID if present, else the lowercased artist and album."""
+    """Build lookup key for an album: MBID, else lowercased artist and album, no reissue ending."""
     if mbid:
         return mbid
-    return f"{artist}{_KEY_SEP}{album}".lower().strip()
+    return f"{artist}{_KEY_SEP}{strip_reissue(album)}".lower().strip()
 
 
 def _track_key(artist: str, track: str) -> str:
