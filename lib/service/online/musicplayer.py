@@ -177,21 +177,20 @@ class MusicPlayerHandler:
             if self._service.abort_flag.is_requested():
                 return
 
-            album, title = part_key[0] or None, part_key[1] or None
-
             if not fetch_artist:
                 if artist_name == state.key and part_key == state.part_key:
-                    self._apply_parts(mode, artist_name, title, album)
+                    self._apply_parts(mode, state)
                 return
 
             from lib.data.music import fetch_artist_online_data
 
+            album, title = part_key
             mbids = get_playing_artist_mbids() if mode.fetch_mbids else None
             result = fetch_artist_online_data(
                 artist_name,
                 mbids=mbids or None,
-                album=album,
-                track=title,
+                album=album or None,
+                track=title or None,
                 abort_flag=self._service.capped_abort_flag,
             )
 
@@ -199,18 +198,18 @@ class MusicPlayerHandler:
                 return
             if not result:
                 clear_group(mode.prefix)
-                self._apply_parts(mode, artist_name, title, album)
+                self._apply_parts(mode, state)
                 return
 
-            self._apply(mode, artist_name, result, title, album)
+            self._apply(mode, state, artist_name, result)
             self._apply_lists(mode, state, artist_name, result.mbid)
 
         except Exception as e:
             log("Service", f"{mode.log_label} online fetch error: {e}", xbmc.LOGWARNING)
 
-    def _apply(self, mode: _Mode, artist_name: str, result: 'MusicOnlineResult',
-               track: Optional[str], album: Optional[str]) -> None:
-        """Publish artist, track and album properties under this mode's prefix."""
+    def _apply(self, mode: _Mode, state: _State, artist_name: str,
+               result: 'MusicOnlineResult') -> None:
+        """Apply the artist's properties, restart its fanart rotation, then apply the song's."""
         from lib.data.music import fill_artist_online_props
 
         self._fanart_urls = result.fanart_urls
@@ -222,26 +221,22 @@ class MusicPlayerHandler:
         fill_artist_online_props(artist_props, mode.prefix, result, name=artist_name)
         batch_set_props(artist_props)
 
-        self._apply_parts(mode, artist_name, track, album)
+        self._apply_parts(mode, state)
 
-    def _apply_parts(self, mode: _Mode, artist_name: str,
-                     track: Optional[str], album: Optional[str]) -> None:
-        """Publish the track and album properties for whatever is playing now."""
+    def _apply_parts(self, mode: _Mode, state: _State) -> None:
+        """Fetch and apply the song's track and album properties, stopping once it changes."""
         from lib.data.music import fill_track_online_props, fill_album_online_props
 
-        if track:
-            track_props: Dict[str, Optional[str]] = {}
-            fill_track_online_props(track_props, mode.prefix, artist_name, track,
-                                    abort_flag=self._service.capped_abort_flag)
-            if track_props:
-                batch_set_props(track_props)
-
-        if album:
-            album_props: Dict[str, Optional[str]] = {}
-            fill_album_online_props(album_props, mode.prefix, artist_name, album,
-                                    abort_flag=self._service.capped_abort_flag)
-            if album_props:
-                batch_set_props(album_props)
+        artist_name, part_key = state.key, state.part_key
+        if not artist_name or not part_key:
+            return
+        album, track = part_key
+        for fill, name in ((fill_track_online_props, track), (fill_album_online_props, album)):
+            props: Dict[str, Optional[str]] = {}
+            fill(props, mode.prefix, artist_name, name, abort_flag=self._service.capped_abort_flag)
+            if (state.key, state.part_key) != (artist_name, part_key):
+                return
+            batch_set_props(props)
 
     def _apply_lists(self, mode: _Mode, state: _State, artist_name: str, mbid: str) -> None:
         """Fetch and apply the artist's studio albums and similar artists if still playing."""

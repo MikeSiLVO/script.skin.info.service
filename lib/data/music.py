@@ -28,6 +28,8 @@ from lib.kodi.settings import KodiSettings
 from lib.kodi.utilities import MULTI_VALUE_SEP, join_multi
 
 _LIST_SIZE: Final = 10
+_TRACK_PROPS: Final = ('Wiki', 'Tags', 'Listeners', 'Playcount')
+_ALBUM_PROPS: Final = ('Wiki', 'Tags', 'Label')
 
 
 def resolve_artist_mbids(artist_name: str, *, mbids: Optional[List[str]] = None,
@@ -583,10 +585,11 @@ def fill_track_online_props(
     *,
     abort_flag=None,
 ) -> None:
-    """Fetch track data, fill {prefix}Track.*."""
+    """Fetch track data, fill the Track.* properties, blanking what isn't found."""
     fetch_track_online_data(artist, track, abort_flag=abort_flag)
-    for k, v in extract_track_properties(artist, track).items():
-        props[f"{prefix}Track.{k}"] = v
+    found = extract_track_properties(artist, track)
+    for name in _TRACK_PROPS:
+        props[f"{prefix}Track.{name}"] = found.get(name, "")
 
 
 def fill_album_online_props(
@@ -597,7 +600,8 @@ def fill_album_online_props(
     *,
     abort_flag=None,
 ) -> None:
-    """Fetch album data, fill {prefix}Album.*."""
+    """Fetch album data, fill the Album.* properties, blanking what isn't found."""
     fetch_album_online_data(artist, album, abort_flag=abort_flag)
-    for k, v in extract_album_properties(artist, album).items():
-        props[f"{prefix}Album.{k}"] = v
+    found = extract_album_properties(artist, album)
+    for name in _ALBUM_PROPS:
+        props[f"{prefix}Album.{name}"] = found.get(name, "")
