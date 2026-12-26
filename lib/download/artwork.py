@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import os
+import threading
 import time
 import urllib.parse
 import requests
 import xbmc
 import xbmcvfs
-from typing import Optional, Tuple, Dict, Callable, Final
+from typing import Optional, Tuple, List, Dict, Callable, Final
 
 from lib.kodi.client import log, get_item_details, request, extract_result
 from lib.kodi.settings import KodiSettings
@@ -20,6 +21,7 @@ from lib.infrastructure.paths import (
 _CHUNK_SIZE: Final = 256 * 1024
 _STREAM_DEADLINE: Final = 120.0
 _REPLACE_TRIES: Final = 5
+_REPLACE_LOCK = threading.Lock()
 
 
 class _StreamNetworkError(Exception):
@@ -159,22 +161,18 @@ class DownloadArtwork:
                     response.close()
                     return False, f"Cannot create directory: {parent_dir}", 0, self.ERROR_DIRECTORY
 
-            bytes_written = self._save_image(full_path, response, abort_flag, progress_callback)
+            # both entries of a double episode save to one path
+            partial = vfs_join(vfs_dirname(full_path), f"{os.urandom(8).hex()}.part")
+            bytes_written = self._write_file_stream(
+                partial, response, abort_flag, progress_callback
+            )
+            # a JPG and a PNG of one picture saved at once would delete each other
+            with _REPLACE_LOCK:
+                self._move_into_place(partial, full_path)
+                if existing_file_mode == 'overwrite':
+                    bases = [local_path, alternate_path] if alternate_path else [local_path]
+                    self._delete_replaced(bases, full_path)
             self.listing.note_written(local_path + '.' + ext)
-
-            if existing_file_mode == 'overwrite':
-                stale_bases = [local_path]
-                if alternate_path:
-                    stale_bases.append(alternate_path)
-                for base in stale_bases:
-                    for ext_type in self.CONTENT_TYPE_MAP.values():
-                        stale_file = xbmcvfs.validatePath(base + '.' + ext_type)
-                        if stale_file == full_path:
-                            continue
-                        if xbmcvfs.exists(stale_file):
-                            if not xbmcvfs.delete(stale_file):
-                                log("Download", f"Failed to delete old pattern file: {stale_file}",
-                                    xbmc.LOGWARNING)
 
             self.provider_errors[hostname] = 0
             self.provider_blocked_until.pop(hostname, None)
@@ -210,22 +208,30 @@ class DownloadArtwork:
         content_type = response.headers.get('Content-Type', '').split(';')[0].strip()
         return self.CONTENT_TYPE_MAP.get(content_type)
 
-    def _save_image(self, path: str, response, abort_flag=None,
-                    progress_callback: Optional[Callable[[int], None]] = None) -> int:
-        """Save an image and return its size, keeping the old file until the new one is complete."""
+    def _move_into_place(self, partial: str, path: str) -> None:
+        """Move a download into place, deleting it on failure unless the old picture is gone."""
         monitor = xbmc.Monitor()
-        # both entries of a double episode save to one path
-        partial = vfs_join(vfs_dirname(path), f"{os.urandom(8).hex()}.part")
-        size = self._write_file_stream(partial, response, abort_flag, progress_callback)
+        replacing = xbmcvfs.exists(path)
         for _ in range(_REPLACE_TRIES):
             if (not xbmcvfs.exists(path) or xbmcvfs.delete(path)) and xbmcvfs.rename(partial, path):
-                return size
+                return
             # Windows can't delete a file while Kodi reads it
             if monitor.waitForAbort(0.2):
                 break
-        if xbmcvfs.exists(path):
+        if not replacing or xbmcvfs.exists(path):
             xbmcvfs.delete(partial)
         raise IOError(f"Failed to move {partial} to {path}")
+
+    def _delete_replaced(self, bases: List[str], full_path: str) -> None:
+        """Delete the files a new one replaces, saved with another extension or naming."""
+        for base in bases:
+            for ext in self.CONTENT_TYPE_MAP.values():
+                old_file = xbmcvfs.validatePath(base + '.' + ext)
+                if old_file == full_path or not xbmcvfs.exists(old_file):
+                    continue
+                if not xbmcvfs.delete(old_file):
+                    log("Download", f"Failed to delete old pattern file: {old_file}",
+                        xbmc.LOGWARNING)
 
     def _write_file_stream(self, path: str, response, abort_flag=None,
                            progress_callback: Optional[Callable[[int], None]] = None) -> int:
