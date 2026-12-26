@@ -1,6 +1,7 @@
 """Music artist ID resolution and online artist, track and album data, cached per provider."""
 from __future__ import annotations
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Final, List, Optional, Tuple
 
@@ -22,6 +23,7 @@ from lib.data.database.music import (
     get_cached_artist_list,
     get_cached_track,
 )
+from lib.data.pvr import normalize
 from lib.kodi.client import log
 from lib.kodi.formatters import format_number
 from lib.kodi.settings import KodiSettings
@@ -29,7 +31,16 @@ from lib.kodi.utilities import MULTI_VALUE_SEP, join_multi
 
 _LIST_SIZE: Final = 10
 _TRACK_PROPS: Final = ('Wiki', 'Tags', 'Listeners', 'Playcount')
-_ALBUM_PROPS: Final = ('Wiki', 'Tags', 'Label')
+_ALBUM_PROPS: Final = ('Wiki', 'Tags', 'Label', 'Year')
+_YEAR = re.compile(r'[12]\d{3}')
+_REISSUE = re.compile(
+    r'(?:\s*[(\[][^()\[\]]*\b(?:remaster(?:ed)?|deluxe|edition|expanded|anniversary|bonus)\b'
+    r'[^()\[\]]*[)\]])+$', re.IGNORECASE)
+
+
+def _strip_reissue(album: str) -> str:
+    """Strip reissue endings such as `(Remastered)` and `[Deluxe Edition]` off an album name."""
+    return _REISSUE.sub('', album) or album
 
 
 def resolve_artist_mbids(artist_name: str, *, mbids: Optional[List[str]] = None,
@@ -50,7 +61,7 @@ def resolve_artist_mbids(artist_name: str, *, mbids: Optional[List[str]] = None,
         if abort_flag and abort_flag.is_requested():
             return [], None
         try:
-            result = audiodb.search_album(primary_name, album, abort_flag)
+            result = audiodb.search_album(primary_name, _strip_reissue(album), abort_flag)
             if result:
                 mbid = result.get('strMusicBrainzArtistID', '')
                 if mbid:
@@ -373,6 +384,7 @@ def fetch_album_online_data(
     if not artist or not album:
         return None
 
+    album = _strip_reissue(album)
     lang = KodiSettings.online_metadata_language()
     cached_wiki = get_cached_album(SOURCE_WIKIPEDIA, artist=artist, album=album, lang=lang)
     cached_audiodb = get_cached_album(SOURCE_AUDIODB, artist=artist, album=album, mbid=mbid)
@@ -475,10 +487,12 @@ def get_similar_artist_names(artist_name: str) -> List[str]:
         return []
 
 
-def extract_album_properties(artist: str, album: str, *, mbid: str = '') -> Dict[str, str]:
+def extract_album_properties(artist: str, album: str, *, mbid: str = '',
+                             artist_mbid: str = '') -> Dict[str, str]:
     """Extract displayable properties from cached album data."""
     props: Dict[str, str] = {}
 
+    album = _strip_reissue(album)
     lang = KodiSettings.online_metadata_language()
     audiodb_data = get_cached_album(SOURCE_AUDIODB, artist=artist, album=album, mbid=mbid)
     wiki = _description(
@@ -495,17 +509,40 @@ def extract_album_properties(artist: str, album: str, *, mbid: str = '') -> Dict
         if label:
             props['Label'] = label
 
+    year = _album_year(album, artist_mbid, audiodb_data)
+    if year:
+        props['Year'] = year
+
     return props
+
+
+def _dated_albums(data: Optional[dict]) -> List[Tuple[str, str]]:
+    """Release date and title of albums in a MusicBrainz search, oldest first, undated as 9999."""
+    groups = data.get('release-groups') if isinstance(data, dict) else None
+    if not isinstance(groups, list):
+        return []
+    return sorted((g.get('first-release-date') or '9999', g['title'])
+                  for g in groups if isinstance(g, dict) and g.get('title'))
 
 
 def _newest_album_titles(data: Optional[dict]) -> List[str]:
     """Studio album titles from a MusicBrainz search, newest ten in release order, undated last."""
-    groups = data.get('release-groups') if isinstance(data, dict) else None
-    if not isinstance(groups, list):
-        return []
-    dated = sorted((g.get('first-release-date') or '9999', g['title'])
-                   for g in groups if isinstance(g, dict) and g.get('title'))
-    return [title for _, title in dated[-_LIST_SIZE:]]
+    return [title for _, title in _dated_albums(data)[-_LIST_SIZE:]]
+
+
+def _release_year(date: Optional[str]) -> str:
+    """Year of a release date; '' when it has none."""
+    match = _YEAR.match(date or '')
+    return match.group() if match else ''
+
+
+def _album_year(album: str, artist_mbid: str, audiodb: Optional[dict]) -> str:
+    """Year of an album's first release, MusicBrainz's before AudioDB's; '' when neither has it."""
+    name = normalize(album)
+    studio = get_cached_artist_list('discography', SOURCE_MUSICBRAINZ, artist_mbid)
+    years = [_release_year(date) for date, title in _dated_albums(studio)
+             if name and normalize(title) == name]
+    return (years[0] if years else '') or _release_year((audiodb or {}).get('intYearReleased'))
 
 
 def _similar_names(data: Optional[dict]) -> List[str]:
@@ -598,10 +635,11 @@ def fill_album_online_props(
     artist: str,
     album: str,
     *,
+    artist_mbid: str = '',
     abort_flag=None,
 ) -> None:
     """Fetch album data, fill the Album.* properties, blanking what isn't found."""
     fetch_album_online_data(artist, album, abort_flag=abort_flag)
-    found = extract_album_properties(artist, album)
+    found = extract_album_properties(artist, album, artist_mbid=artist_mbid)
     for name in _ALBUM_PROPS:
         props[f"{prefix}Album.{name}"] = found.get(name, "")

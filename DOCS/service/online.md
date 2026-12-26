@@ -116,6 +116,7 @@ Properties fetched from AudioDB, Wikipedia, ListenBrainz, and Fanart.tv when mus
 | `Album.Wiki`       | Album description (Wikipedia / AudioDB) |
 | `Album.Tags`       | Genre, style, mood and theme (" / " separated) (AudioDB) |
 | `Album.Label`      | Record label                          |
+| `Album.Year`       | Year the album first came out (MusicBrainz / AudioDB) |
 
 ### Example
 
@@ -187,6 +188,7 @@ Populated when an album name is available.
 | `Album.Wiki`       | Album description (Wikipedia / AudioDB) |
 | `Album.Tags`       | Genre, style, mood and theme (" / " separated) (AudioDB) |
 | `Album.Label`      | Record label                          |
+| `Album.Year`       | Year the album first came out (MusicBrainz / AudioDB) |
 
 Fanart rotates at the [slideshow refresh interval](../tools/slideshow.md#skininfoslideshowrefreshinterval).
 

@@ -211,6 +211,7 @@ Populated when the music video has an album and artist.
 | `Album.Wiki`        | Album description / wiki             |
 | `Album.Tags`        | Genre, style, mood and theme (" / " separated) |
 | `Album.Label`       | Record label                         |
+| `Album.Year`        | Year the album first came out        |
 
 ---
 

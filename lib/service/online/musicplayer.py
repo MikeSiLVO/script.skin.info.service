@@ -4,6 +4,7 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass
+from functools import partial
 from typing import Dict, List, Optional, Tuple, TYPE_CHECKING, Final
 
 import xbmc
@@ -34,6 +35,7 @@ class _Mode:
 class _State:
     """Playback state for one mode."""
     key: Optional[str] = None
+    mbid: str = ""
     part_key: Optional[Tuple[str, str]] = None
     thread: Optional[threading.Thread] = None
     thread_key: Optional[Tuple[str, Tuple[str, str]]] = None
@@ -135,7 +137,7 @@ class MusicPlayerHandler:
         return self._content_match
 
     def _process(self, mode: _Mode, state: _State) -> None:
-        """Start a fetch thread when this player's artist, album or track changes."""
+        """Start a fetch thread when this player's song changes, or reset once it stops."""
         if not self._mode_active(mode):
             self._reset(mode, state)
             return
@@ -155,6 +157,7 @@ class MusicPlayerHandler:
         state.key = artist_name
         state.part_key = part_key
         if artist_changed:
+            state.mbid = ""
             self._fanart_urls = []
             self._fanart_index = 0
 
@@ -201,6 +204,7 @@ class MusicPlayerHandler:
                 self._apply_parts(mode, state)
                 return
 
+            state.mbid = result.mbid
             self._apply(mode, state, artist_name, result)
             self._apply_lists(mode, state, artist_name, result.mbid)
 
@@ -231,7 +235,8 @@ class MusicPlayerHandler:
         if not artist_name or not part_key:
             return
         album, track = part_key
-        for fill, name in ((fill_track_online_props, track), (fill_album_online_props, album)):
+        fill_album = partial(fill_album_online_props, artist_mbid=state.mbid)
+        for fill, name in ((fill_track_online_props, track), (fill_album, album)):
             props: Dict[str, Optional[str]] = {}
             fill(props, mode.prefix, artist_name, name, abort_flag=self._service.capped_abort_flag)
             if (state.key, state.part_key) != (artist_name, part_key):
@@ -239,14 +244,18 @@ class MusicPlayerHandler:
             batch_set_props(props)
 
     def _apply_lists(self, mode: _Mode, state: _State, artist_name: str, mbid: str) -> None:
-        """Fetch and apply the artist's studio albums and similar artists if still playing."""
-        from lib.data.music import fetch_artist_lists, fill_artist_lists
+        """Fetch and apply the artist's albums, similar artists and album year if still playing."""
+        from lib.data.music import extract_album_properties, fetch_artist_lists, fill_artist_lists
 
         albums, similar = fetch_artist_lists(mbid, abort_flag=self._service.capped_abort_flag)
         if artist_name != state.key:
             return
         props: Dict[str, Optional[str]] = {}
         fill_artist_lists(props, mode.prefix, albums, similar)
+        # the year prefers the studio album list, cached only now
+        album = state.part_key[0] if state.part_key else ""
+        found = extract_album_properties(artist_name, album, artist_mbid=mbid)
+        props[f"{mode.prefix}Album.Year"] = found.get("Year", "")
         batch_set_props(props)
 
     def _reset(self, mode: _Mode, state: _State) -> None:
